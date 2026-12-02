@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#075548">
+<title>My Personal Khata</title>
+<style>
+:root{--green:#087b63;--dark:#06483e;--bg:#f3f6f5;--card:#fff;--ink:#182522;--muted:#71807c;--line:#dce5e2;--red:#b83c43;--gold:#f7f0df}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(130deg,var(--dark),#0b6857);color:white;padding:20px 16px 18px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}.brand{font-size:24px;font-weight:800}.sub{opacity:.85;font-size:13px;margin-top:5px}
+button,input,select,textarea{font:inherit}button{border:0;border-radius:12px;padding:11px 14px;background:var(--green);color:white;font-weight:700;cursor:pointer}
+button.secondary{background:#e8f1ee;color:var(--dark)}button.danger{background:#fff0f0;color:var(--red)}button.small{padding:8px 10px;font-size:13px}
+nav{display:flex;gap:8px;overflow:auto;padding:12px;background:#e8efec;position:sticky;top:0;z-index:3}
+nav button{white-space:nowrap;border-radius:30px;background:white;color:#33423e}nav button.active{background:var(--green);color:white}
+main{max-width:900px;margin:auto;padding:16px}.notice{background:#fff7e8;border:1px solid #eadbb5;border-radius:14px;padding:13px;color:#5c513a;font-size:13px;line-height:1.55;margin-bottom:16px}
+h2{font-size:21px;margin:12px 0}h3{font-size:17px;margin:8px 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:16px;margin-bottom:13px;box-shadow:0 2px 8px #10251b08}
+.metric .muted{font-size:13px;color:var(--muted)}.metric strong{display:block;font-size:25px;margin-top:5px}.green{color:var(--green)}.red{color:var(--red)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+label{display:block;font-size:13px;font-weight:700;color:#52625d;margin:10px 0 5px}input,select,textarea{width:100%;padding:12px;border:1px solid #ccd8d4;border-radius:11px;background:white;color:var(--ink)}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.muted{color:var(--muted);font-size:13px}.hidden{display:none!important}.entry{padding:12px 0;border-bottom:1px solid var(--line)}.entry:last-child{border:0}.entrytop{display:flex;justify-content:space-between;gap:10px}.pill{font-size:11px;padding:3px 8px;border-radius:20px;background:#eaf3ef;color:var(--dark)}.empty{text-align:center;color:var(--muted);padding:22px}
+[dir=rtl] body,[dir=rtl] input,[dir=rtl] select,[dir=rtl] textarea{text-align:right}[dir=rtl] .row,[dir=rtl] .entrytop{flex-direction:row-reverse}
+@media(max-width:520px){main{padding:12px}.grid{gap:9px}.card{padding:13px}.metric strong{font-size:22px}.formgrid{grid-template-columns:1fr}.brand{font-size:21px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="brand" id="appTitle">My Personal Khata</div><div class="sub">Free · Offline · PKR</div></div><button class="secondary small" id="langBtn" onclick="toggleLang()">اردو</button></div></header>
+<nav id="tabs">
+<button class="active" data-tab="home" onclick="showTab('home')" data-en="Dashboard" data-ur="خلاصہ">Dashboard</button>
+<button data-tab="new" onclick="showTab('new')" data-en="New Entry" data-ur="نئی انٹری">New Entry</button>
+<button data-tab="accounts" onclick="showTab('accounts')" data-en="Accounts" data-ur="اکاؤنٹس">Accounts</button>
+<button data-tab="people" onclick="showTab('people')" data-en="People / Loans" data-ur="افراد / ادھار">People / Loans</button>
+<button data-tab="history" onclick="showTab('history')" data-en="All Entries" data-ur="تمام انٹریاں">All Entries</button>
+<button data-tab="backup" onclick="showTab('backup')" data-en="Backup" data-ur="بیک اپ">Backup</button>
+</nav>
+<main>
+<div class="notice" id="notice"><b>Important:</b> Your records are saved only in this browser on this device. Download a backup regularly. Before replacing or updating this file, export a JSON backup first.</div>
+<section id="home">
+<h2 data-en="Your Financial Summary" data-ur="آپ کا مالی خلاصہ">Your Financial Summary</h2>
+<div class="grid">
+<div class="card metric"><div class="muted" data-en="All accounts + cash" data-ur="تمام اکاؤنٹس + کیش">All accounts + cash</div><strong id="totalBalance">Rs. 0</strong></div>
+<div class="card metric"><div class="muted" data-en="People owe you" data-ur="لوگوں سے لینے ہیں">People owe you</div><strong class="green" id="receivable">Rs. 0</strong></div>
+<div class="card metric"><div class="muted" data-en="You owe people" data-ur="لوگوں کو دینے ہیں">You owe people</div><strong class="red" id="payable">Rs. 0</strong></div>
+<div class="card metric"><div class="muted" data-en="Net worth" data-ur="آپ کا نیٹ بیلنس">Net worth</div><strong id="net">Rs. 0</strong></div>
+</div>
+<div class="card"><h3 data-en="Account-wise balances" data-ur="اکاؤنٹ کے حساب سے بیلنس">Account-wise balances</h3><div id="homeAccounts"></div></div>
+<div class="card"><h3 data-en="Recent entries" data-ur="حالیہ انٹریاں">Recent entries</h3><div id="recent"></div></div>
+</section>
+<section id="new" class="hidden">
+<h2 data-en="Add a new entry" data-ur="نئی انٹری شامل کریں">Add a new entry</h2>
+<div class="card">
+<div class="formgrid">
+<div><label data-en="Entry type" data-ur="انٹری کی قسم">Entry type</label><select id="type" onchange="typeChanged()"><option value="income">Income</option><option value="expense">Expense</option><option value="lend">Lend money (you give)</option><option value="borrow">Borrow money (you receive)</option><option value="collect">Receive loan back</option><option value="repay">Repay loan</option><option value="transfer">Own account transfer</option><option value="adjust">Balance adjustment</option></select></div>
+<div><label data-en="Amount (PKR)" data-ur="رقم (روپے)">Amount (PKR)</label><input id="amount" type="number" min="0.01" step="0.01" placeholder="e.g. 5000"></div>
+<div><label data-en="Date" data-ur="تاریخ">Date</label><input id="date" type="date"></div>
+<div><label data-en="Person (for loans)" data-ur="شخص (ادھار کے لیے)">Person (for loans)</label><input id="person" list="peopleList" placeholder="Person name"><datalist id="peopleList"></datalist></div>
+<div><label id="fromLabel">From account</label><select id="from"></select></div>
+<div><label id="toLabel">To account</label><select id="to"></select></div>
+</div>
+<label data-en="Note (optional)" data-ur="تفصیل (اختیاری)">Note (optional)</label><textarea id="note" rows="2" placeholder="Details"></textarea>
+<div class="muted" id="typeHint">Choose accounts to update their balances. Select “No account” to record a loan without changing cash or account balances.</div>
+<div class="actions"><button onclick="saveEntry()" data-en="Save entry" data-ur="انٹری محفوظ کریں">Save entry</button><button class="secondary" onclick="clearForm()" data-en="Clear" data-ur="صاف کریں">Clear</button></div>
+</div></section>
+<section id="accounts" class="hidden">
+<h2 data-en="Accounts and cash" data-ur="اکاؤنٹس اور کیش">Accounts and cash</h2><div class="card"><div id="accountsList"></div><hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><h3 data-en="Add account" data-ur="نیا اکاؤنٹ شامل کریں">Add account</h3><label data-en="Account name" data-ur="اکاؤنٹ کا نام">Account name</label><input id="newAcc" placeholder="e.g. Bank account"><label data-en="Opening balance (PKR)" data-ur="ابتدائی بیلنس">Opening balance (PKR)</label><input id="newOpen" type="number" placeholder="0"><button style="margin-top:12px" onclick="addAccount()" data-en="Add account" data-ur="اکاؤنٹ شامل کریں">Add account</button></div>
+</section>
+<section id="people" class="hidden">
+<h2 data-en="People and loan balances" data-ur="افراد اور ادھار کا حساب">People and loan balances</h2><div class="card"><div id="peopleListView"></div></div>
+</section>
+<section id="history" class="hidden">
+<h2 data-en="All entries" data-ur="تمام انٹریاں">All entries</h2><div class="card"><input id="search" placeholder="Search person, account or note" oninput="renderHistory()"><div id="historyList"></div></div>
+</section>
+<section id="backup" class="hidden">
+<h2 data-en="Backup and restore" data-ur="بیک اپ اور بحالی">Backup and restore</h2><div class="card"><p data-en="Download a full JSON backup regularly. Keep a copy in your email, Drive or USB. Restoring a backup replaces current data." data-ur="مکمل JSON بیک اپ باقاعدگی سے ڈاؤن لوڈ کریں۔ اسے ای میل، ڈرائیو یا USB میں محفوظ رکھیں۔ بیک اپ بحال کرنے سے موجودہ ڈیٹا تبدیل ہو جائے گا۔">Download a full JSON backup regularly. Keep a copy in your email, Drive or USB. Restoring a backup replaces current data.</p><div class="actions"><button onclick="backup()">Download JSON backup</button><button class="secondary" onclick="csvExport()">Export CSV</button></div><label data-en="Restore JSON backup" data-ur="JSON بیک اپ بحال کریں">Restore JSON backup</label><input type="file" id="restoreFile" accept=".json,application/json"><button class="danger" style="margin-top:10px" onclick="restore()">Restore backup</button></div>
+<div class="card"><h3 data-en="Recycle bin" data-ur="ری سائیکل بن">Recycle bin</h3><div id="binList"></div></div>
+<div class="card"><h3 data-en="Security" data-ur="سیکیورٹی">Security</h3><label data-en="Set / change local PIN" data-ur="PIN لگائیں / تبدیل کریں">Set / change local PIN</label><input id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="4–8 digit PIN"><button style="margin-top:10px" onclick="setPin()">Save PIN</button><p class="muted">PIN is stored on this device only. It is not an online account password.</p></div>
+</section>
+</main>
+<script>
+const KEY='personalKhata_v2';
+const baseAccounts=['Cash','JazzCash Business','JazzCash Personal','Easypaisa','Faysal DigiBank','HBL Mobile','NBP Digital','No account'];
+let state=load(),lang='en';
+function fresh(){return {accounts:baseAccounts.map((name,i)=>({id:'a'+i,name,balance:0})),entries:[],bin:[],people:{},pin:''}}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){return fresh()}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(state));renderAll()}
+function money(n){return 'Rs. '+Number(n||0).toLocaleString('en-PK',{maximumFractionDigits:2})}
+function tr(en,ur){return lang==='ur'?ur:en}
+function account(id){return state.accounts.find(a=>a.id===id)}
+function noAcc(){return state.accounts.find(a=>a.name==='No account')?.id}
+function fillAccounts(){['from','to'].forEach(id=>{let s=document.getElementById(id),v=s.value;s.innerHTML=state.accounts.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');if(v&&account(v))s.value=v;});}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showTab(id){document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hidden',s.id!==id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));renderAll()}
+function toggleLang(){lang=lang==='en'?'ur':'en';document.documentElement.lang=lang;document.documentElement.dir=lang==='ur'?'rtl':'ltr';document.querySelectorAll('[data-en]').forEach(el=>el.textContent=el.dataset[lang]);document.getElementById('langBtn').textContent=lang==='en'?'اردو':'English';document.getElementById('appTitle').textContent=tr('My Personal Khata','میرا ذاتی کھاتہ');document.getElementById('notice').innerHTML=lang==='en'?'<b>Important:</b> Your records are saved only in this browser on this device. Download a backup regularly. Before replacing or updating this file, export a JSON backup first.':'<b>اہم:</b> آپ کا ریکارڈ صرف اسی موبائل کے اسی براؤزر میں محفوظ ہوگا۔ باقاعدگی سے بیک اپ ڈاؤن لوڈ کریں۔ فائل تبدیل کرنے سے پہلے JSON بیک اپ ضرور لیں۔';renderAll()}
+function typeChanged(){let t=document.getElementById('type').value;let person=['lend','borrow','collect','repay'].includes(t);document.getElementById('person').disabled=!person;document.getElementById('typeHint').textContent=tr('Choose accounts to update their balances. Select “No account” to record a loan without changing cash or account balances.','اکاؤنٹ بیلنس تبدیل کرنے کے لیے اکاؤنٹ منتخب کریں۔ صرف ادھار کا ریکارڈ رکھنے کے لیے “No account” منتخب کریں۔');}
+function saveEntry(){let type=document.getElementById('type').value,amount=Number(document.getElementById('amount').value),from=document.getElementById('from').value,to=document.getElementById('to').value,person=document.getElementById('person').value.trim();if(!(amount>0)){alert(tr('Enter a valid amount.','درست رقم درج کریں۔'));return}if(['lend','borrow','collect','repay'].includes(type)&&!person){alert(tr('Enter the person name.','شخص کا نام درج کریں۔'));return}if(type==='transfer'&&from===to){alert(tr('Choose two different accounts.','دو مختلف اکاؤنٹس منتخب کریں۔'));return}
+let e={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),type,amount,date:document.getElementById('date').value||new Date().toISOString().slice(0,10),person,from,to,note:document.getElementById('note').value.trim(),created:Date.now()};
+apply(e,1);state.entries.push(e);persist();clearForm();alert(tr('Entry saved.','انٹری محفوظ ہوگئی۔'));showTab('home')}
+function apply(e,sign){let amt=Number(e.amount)*sign,a=account(e.from),b=account(e.to);if(e.type==='income'||e.type==='borrow'||e.type==='collect'){if(b&&b.name!=='No account')b.balance+=amt}else if(e.type==='expense'||e.type==='lend'||e.type==='repay'){if(a&&a.name!=='No account')a.balance-=amt}else if(e.type==='transfer'){if(a&&a.name!=='No account')a.balance-=amt;if(b&&b.name!=='No account')b.balance+=amt}else if(e.type==='adjust'){if(a&&a.name!=='No account')a.balance+=amt}}
+function clearForm(){['amount','person','note'].forEach(x=>document.getElementById(x).value='');document.getElementById('date').value=new Date().toISOString().slice(0,10)}
+function addAccount(){let name=document.getElementById('newAcc').value.trim(),opening=Number(document.getElementById('newOpen').value||0);if(!name||state.accounts.some(a=>a.name.toLowerCase()===name.toLowerCase())){alert('Enter a new unique account name');return}state.accounts.push({id:'a'+Date.now(),name,balance:opening});document.getElementById('newAcc').value='';document.getElementById('newOpen').value='';persist()}
+function balances(){let total=state.accounts.filter(a=>a.name!=='No account').reduce((s,a)=>s+a.balance,0),rec=0,pay=0;state.entries.forEach(e=>{let v=e.amount;if(e.type==='lend')rec+=v;if(e.type==='collect')rec-=v;if(e.type==='borrow')pay+=v;if(e.type==='repay')pay-=v});return {total,rec,pay,net:total+rec-pay}}
+function renderAll(){fillAccounts();let b=balances();['totalBalance','receivable','payable','net'].forEach((id,i)=>document.getElementById(id).textContent=money([b.total,b.rec,b.pay,b.net][i]));document.getElementById('homeAccounts').innerHTML=state.accounts.filter(a=>a.name!=='No account').map(a=>`<div class="row"><b>${esc(a.name)}</b><span>${money(a.balance)}</span></div>`).join('');document.getElementById('accountsList').innerHTML=state.accounts.map(a=>`<div class="row"><b>${esc(a.name)}</b><span>${money(a.balance)}</span></div>`).join('');let people={};state.entries.forEach(e=>{if(!e.person)return;people[e.person]??={give:0,owe:0};if(e.type==='lend')people[e.person].give+=e.amount;if(e.type==='collect')people[e.person].give-=e.amount;if(e.type==='borrow')people[e.person].owe+=e.amount;if(e.type==='repay')people[e.person].owe-=e.amount});document.getElementById('peopleListView').innerHTML=Object.keys(people).length?Object.entries(people).map(([n,v])=>`<div class="row"><div><b>${esc(n)}</b><div class="muted">${tr('Owes you','آپ کو دینے ہیں')}: ${money(v.give)} · ${tr('You owe','آپ نے دینے ہیں')}: ${money(v.owe)}</div></div><button class="small secondary" onclick="sharePerson('${esc(n).replace(/'/g,'&#39;')}')">${tr('Share','شیئر')}</button></div>`).join(''):'<div class="empty">No loan records yet</div>';document.getElementById('peopleList').innerHTML=Object.keys(people).map(n=>`<option value="${esc(n)}">`).join('');document.getElementById('recent').innerHTML=state.entries.slice(-5).reverse().map(entryHTML).join('')||'<div class="empty">No entries yet</div>';renderHistory();document.getElementById('binList').innerHTML=state.bin.map(e=>`<div class="row"><span>${esc(e.type)} · ${money(e.amount)}</span><span><button class="small secondary" onclick="restoreEntry('${e.id}')">Restore</button> <button class="small danger" onclick="deleteForever('${e.id}')">Delete</button></span></div>`).join('')||'<div class="empty">Recycle bin is empty</div>'}
+function entryHTML(e){return `<div class="entry"><div class="entrytop"><b>${esc(e.person||e.type)} · ${money(e.amount)}</b><span class="pill">${esc(e.type)}</span></div><div class="muted">${esc(e.date)} · ${esc(e.note||'')}</div><div class="muted">${esc(account(e.from)?.name||'')} ${e.to?' → '+esc(account(e.to)?.name||''):''}</div><div class="actions"><button class="small danger" onclick="moveBin('${e.id}')">${tr('Delete','حذف')}</button></div></div>`}
+function renderHistory(){let q=(document.getElementById('search')?.value||'').toLowerCase();document.getElementById('historyList').innerHTML=state.entries.filter(e=>JSON.stringify(e).toLowerCase().includes(q)).slice().reverse().map(entryHTML).join('')||'<div class="empty">No matching entries</div>'}
+function moveBin(id){let i=state.entries.findIndex(e=>e.id===id);if(i<0)return;let e=state.entries.splice(i,1)[0];apply(e,-1);state.bin.push(e);persist()}
+function restoreEntry(id){let i=state.bin.findIndex(e=>e.id===id);if(i<0)return;let e=state.bin.splice(i,1)[0];apply(e,1);state.entries.push(e);persist()}
+function deleteForever(id){if(!confirm(tr('Permanently delete this entry?','کیا یہ انٹری ہمیشہ کے لیے حذف کرنی ہے؟')))return;state.bin=state.bin.filter(e=>e.id!==id);persist()}
+function sharePerson(name){let rows=state.entries.filter(e=>e.person===name).map(e=>`${e.date} ${e.type} ${e.amount} ${e.note||''}`).join('\n');let msg=`Khata: ${name}\n${rows}`;if(navigator.share)navigator.share({text:msg}).catch(()=>{});else location.href='https://wa.me/?text='+encodeURIComponent(msg)}
+function backup(){let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Personal-Khata-Backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)}
+function restore(){let f=document.getElementById('restoreFile').files[0];if(!f)return alert('Choose a JSON backup file');if(!confirm('Restore will replace current data. Continue?'))return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.accounts||!d.entries)throw Error();state=d;persist();alert('Backup restored')}catch(e){alert('Invalid backup file')}};r.readAsText(f)}
+function csvExport(){let lines=[['date','type','amount','person','from','to','note'],...state.entries.map(e=>[e.date,e.type,e.amount,e.person,account(e.from)?.name,account(e.to)?.name,e.note])];let csv=lines.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='Personal-Khata.csv';a.click();URL.revokeObjectURL(a.href)}
+function setPin(){let p=document.getElementById('pin').value;if(p&&(!/^\d{4,8}$/.test(p)))return alert('PIN must be 4 to 8 digits');state.pin=p;persist();alert('PIN saved locally')}
+document.getElementById('date').value=new Date().toISOString().slice(0,10);fillAccounts();typeChanged();renderAll();
+</script>
+</body></html>
