@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ur">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b35">
+<title>Ali Mobile Shop – Daily Khata</title>
+<style>
+:root{--green:#123b35;--mint:#e9f4f0;--line:#dce5e1;--ink:#182522;--muted:#64736e;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:#f4f7f6;color:var(--ink);font:15px system-ui,-apple-system,"Noto Sans Arabic",sans-serif}
+header{background:var(--green);color:white;padding:18px 16px 20px}header h1{font-size:21px;margin:0 0 4px}header p{margin:0;color:#d8e8e3;font-size:13px}
+main{max-width:760px;margin:auto;padding:14px}.tabs{display:flex;gap:7px;overflow:auto;margin-bottom:12px}.tabs button{white-space:nowrap;border:1px solid var(--line);background:white;color:var(--ink);border-radius:10px;padding:10px 13px;font-weight:600}.tabs button.active{background:var(--green);color:white;border-color:var(--green)}
+.card{background:white;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}.card h2{font-size:17px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{background:#f7faf9;border-radius:11px;padding:11px}.stat small{display:block;color:var(--muted);font-size:12px}.stat b{display:block;font-size:18px;margin-top:4px;overflow-wrap:anywhere}
+label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}input,select,textarea{width:100%;border:1px solid #cbd8d2;border-radius:9px;padding:11px;background:white;color:var(--ink);font:inherit}button.primary{background:var(--green);color:white;border:0;border-radius:10px;padding:12px 15px;font-weight:700;width:100%;margin-top:13px}button.secondary{background:var(--mint);color:var(--green);border:1px solid #c7ddd4;border-radius:9px;padding:9px 11px;font-weight:650}button.danger{background:#fff0ef;color:var(--red);border:1px solid #f3cfcb;border-radius:8px;padding:7px 9px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #edf1ef}.row:last-child{border:0}.row strong{font-size:14px}.row span{font-size:13px;color:var(--muted)}.hidden{display:none!important}.notice{background:#fff8e8;border:1px solid #f1dfb5;padding:10px;border-radius:10px;font-size:13px;line-height:1.5}.positive{color:#087443}.negative{color:var(--red)}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}.small{font-size:12px}.entry{padding:10px 0;border-bottom:1px solid #edf1ef}.entry:last-child{border:0}.entry-top{display:flex;justify-content:space-between;gap:10px}.entry p{margin:4px 0 0;color:var(--muted);font-size:12px}
+@media(min-width:600px){.grid.three{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>Ali Mobile Shop – Daily Khata</h1><p>آسان روزانہ حساب | ڈیٹا اسی موبائل کے براؤزر میں محفوظ ہوگا</p></header>
+<main>
+<div class="tabs">
+<button class="active" data-tab="home">خلاصہ</button><button data-tab="opening">Opening Balance</button><button data-tab="entry">نئی انٹری</button><button data-tab="daily">روزانہ Opening / Closing</button><button data-tab="history">ریکارڈ</button><button data-tab="tools">Backup / Reminder</button>
+</div>
+<section id="home">
+<div class="card"><h2>روزانہ مکمل خلاصہ</h2><label>جس تاریخ کا حساب دیکھنا ہے</label><input type="date" id="summaryDate"><div class="grid three">
+<div class="stat"><small>Cash + تمام Accounts (Cross Total)</small><b id="crossTotal">Rs 0</b></div>
+<div class="stat"><small>لینے ہیں (Receivable)</small><b id="recv">Rs 0</b></div>
+<div class="stat"><small>دینے ہیں (Payable)</small><b id="pay">Rs 0</b></div>
+<div class="stat"><small>اصل کل رقم (Net Amount)</small><b id="net">Rs 0</b></div>
+<div class="stat"><small>کل سے آج کا فرق (صرف Cash + Accounts)</small><b id="netDiff">Rs 0</b></div>
+<div class="stat"><small>آج کا کمیشن</small><b id="commission">Rs 0</b></div>
+</div><p class="muted">Net Amount موجودہ حساب کے لیے دکھایا گیا ہے۔ روزانہ فرق صرف Cash + تمام Accounts سے نکالا جائے گا؛ لینے اور دینے کا فرق شامل نہیں ہوگا۔</p></div>
+<div class="card"><h2>کل اور منتخب تاریخ کا موازنہ</h2><div id="comparison"></div></div>
+<div class="card"><h2>ہر اکاؤنٹ کا موجودہ بیلنس</h2><div id="balances"></div></div>
+<div class="card"><h2>لین دین کا الگ حساب</h2><div class="grid"><div class="stat"><small>لوگوں سے لینے ہیں</small><b id="dueReceivable">Rs 0</b></div><div class="stat"><small>لوگوں کو دینے ہیں</small><b id="duePayable">Rs 0</b></div></div></div>
+<div class="card"><h2>منتخب تاریخ کی سرگرمی</h2><div class="grid"><div class="stat"><small>انٹریاں</small><b id="todayCount">0</b></div><div class="stat"><small>ٹرانسفر</small><b id="todayTransfer">Rs 0</b></div></div></div>
+</section>
+<section id="opening" class="hidden">
+<div class="card"><h2>Opening Balance ایک مرتبہ درج کریں</h2><p class="muted">ہر اکاؤنٹ کی شروع کی رقم لکھیں۔ بعد میں صرف روزانہ انٹری کریں۔</p><div id="openingFields"></div><button class="primary" id="saveOpening">Opening Balance محفوظ کریں</button>
+<div style="border-top:1px solid #edf1ef;margin-top:16px;padding-top:12px"><h2>نیا بینک / اکاؤنٹ شامل کریں</h2><p class="muted">مثلاً Meezan Bank، UBL یا کوئی نیا Wallet۔ یہ نام مستقل اکاؤنٹ لسٹ میں شامل ہو جائے گا۔</p><label>اکاؤنٹ کا نام</label><input id="newAccountName" placeholder="نئے اکاؤنٹ کا نام لکھیں"><button class="secondary" id="addAccount" style="width:100%;margin-top:10px">+ اکاؤنٹ شامل کریں</button><div id="customAccounts"></div></div></div>
+</section>
+<section id="entry" class="hidden">
+<div class="card"><h2>نئی انٹری</h2>
+<label>انٹری کی قسم</label><select id="kind"><option value="deposit">رقم جمع / وصول ہوئی</option><option value="withdraw">رقم نکلی / ادائیگی</option><option value="transfer">ایک اکاؤنٹ سے دوسرے میں ٹرانسفر</option><option value="give_due">ادھار دیا — اب اس شخص سے پیسے لینے ہیں</option>
+<option value="take_due">ادھار لیا — اب اس شخص کو پیسے دینے ہیں</option>
+<option value="receive_due">ادھار واپس ملا — لینے والی رقم کم کریں</option>
+<option value="pay_due">ادھار واپس کیا — دینے والی رقم کم کریں</option><option value="commission">صرف کمیشن / سروس چارج</option></select>
+<div id="singleAccount"><label>اکاؤنٹ</label><select id="account"></select></div>
+<div id="dueImpactWrap" class="hidden"><label>اس ادھار کا Cash / Account پر اثر</label><select id="dueImpact"><option value="none">صرف Summary میں دکھائیں — Cash / Accounts پر کوئی اثر نہیں</option><option value="out">Cash / منتخب اکاؤنٹ سے رقم کم کریں (Out)</option><option value="in">Cash / منتخب اکاؤنٹ میں رقم بڑھائیں (Add)</option></select><p class="muted">عام ادھار کے لیے “صرف Summary” منتخب رکھیں۔ اس سے Cash اور تمام اکاؤنٹس کا موجودہ بیلنس نہیں بدلے گا۔ صرف اسی وقت Out یا Add کریں جب واقعی اکاؤنٹ میں رقم نکلی یا آئی ہو۔</p></div>
+<div id="fromTo" class="hidden"><label>کس اکاؤنٹ سے؟</label><select id="from"></select><label>کس اکاؤنٹ میں؟</label><select id="to"></select></div>
+<label>رقم (روپے)</label><input id="amount" type="number" min="1" step="0.01" placeholder="مثلاً 5000">
+<div id="personWrap" class="hidden"><label>کسٹمر / شخص کا نام</label><input id="person" placeholder="نام لکھیں"><label>فون نمبر (اختیاری)</label><input id="phone" placeholder="03xxxxxxxxx"></div>
+<label>کمیشن (روپے) – اگر ہو</label><input id="fee" type="number" min="0" step="0.01" value="0">
+<label>تاریخ</label><input id="date" type="date">
+<label>تفصیل (اختیاری)</label><input id="note" placeholder="مثلاً کسٹمر کو رقم بھیجی">
+<button class="primary" id="saveEntry">انٹری محفوظ کریں</button>
+<p class="muted">ٹرانسفر میں ایک اکاؤنٹ کم اور دوسرا اتنا ہی زیادہ ہوگا؛ مجموعی رقم نہیں بدلے گی۔</p>
+</div>
+</section>
+<section id="daily" class="hidden">
+<div class="card"><h2>روزانہ Opening اور Closing</h2><p class="muted">نئے دن کا Opening پچھلے دن کے Closing کے برابر ہوگا۔ آپ کسی بھی دن Opening یا Closing خود بھی درست کر سکتے ہیں۔ محفوظ کرنے سے اس دن اور اگلے دنوں کا حساب دوبارہ بنے گا۔</p><label>تاریخ منتخب کریں</label><input type="date" id="dailyDate"><div id="dailyFields"></div><button class="primary" id="saveDaily">Opening / Closing محفوظ کریں</button><p id="dailyStatus" class="muted"></p></div>
+</section>
+<section id="history" class="hidden">
+<div class="card"><h2>روزانہ ریکارڈ</h2><label>From Date</label><input type="date" id="filterFrom"><label>To Date</label><input type="date" id="filterTo"><div id="historyList"></div></div>
+</section>
+<section id="tools" class="hidden">
+<div class="card"><h2>Backup / Restore</h2><p class="muted">موبائل تبدیل کرنے یا ڈیٹا محفوظ رکھنے کے لیے Backup ڈاؤن لوڈ کریں۔</p><div class="actions"><button class="secondary" id="backup">Backup ڈاؤن لوڈ</button><button class="secondary" id="restoreBtn">Backup بحال کریں</button><input class="hidden" type="file" id="restoreFile" accept="application/json"></div></div>
+<div class="card"><h2>روزانہ یاد دہانی</h2><p class="muted">مقررہ وقت پر یاد دہانی آئے گی کہ آج کی انٹریاں اپڈیٹ کریں، Closing چیک کریں اور ای میل رپورٹ بھیجیں۔ نوٹیفکیشن کے لیے اجازت ضروری ہے۔ ایپ/براؤزر بند ہو تو نوٹیفکیشن کی ضمانت نہیں۔</p><label>یاد دہانی کا وقت</label><input type="time" id="reminderTime" value="20:00"><button class="primary" id="saveReminder">یاد دہانی محفوظ کریں</button><p id="reminderStatus" class="muted"></p></div>
+<div class="card"><h2>روزانہ ای میل رپورٹ</h2><p class="muted">اپنا ای میل ایڈریس لکھیں۔ نیچے بٹن دبانے سے آج کے بیلنس اور انٹریوں کی رپورٹ Gmail یا آپ کی Email ایپ میں تیار ہو جائے گی؛ وہاں Send دبانا ہوگا۔</p><label>آپ کا ای میل ایڈریس</label><input type="email" id="emailTo" placeholder="example@gmail.com"><button class="secondary" id="saveEmail" style="width:100%;margin-top:10px">ای میل محفوظ کریں</button><button class="primary" id="sendDailyEmail">آج کی رپورٹ ای میل کریں</button><p id="emailStatus" class="muted"></p><p class="notice">اہم: یہ ایپ موبائل میں چلنے والی HTML فائل ہے، اس لیے مکمل خودکار ای میل خود سے نہیں بھیج سکتی۔ خودکار ای میل کے لیے محفوظ Email سروس/سرور جوڑنا ہوگا۔ فی الحال یہ بٹن رپورٹ تیار کر کے آپ کی Email ایپ کھولتا ہے۔</p></div>
+<div class="card"><button class="danger" id="clearAll">تمام ڈیٹا ختم کریں</button></div>
+</section>
+</main>
+<script>
+const defaultAccounts=['Cash','Faysal Bank','HBL','JazzCash','JazzCash Business','National Bank'];
+const blank=()=>({accounts:[...defaultAccounts],opening:{},dailyOpening:{},dailyClosing:{},entries:[],reminder:'20:00',emailTo:''});
+let data=JSON.parse(localStorage.getItem('aliKhataV1')||'null')||blank();
+if(!Array.isArray(data.accounts))data.accounts=[...defaultAccounts];
+defaultAccounts.forEach(a=>{if(!data.accounts.includes(a))data.accounts.push(a)});
+data.dailyOpening=data.dailyOpening||{};data.dailyClosing=data.dailyClosing||{};
+let accounts=data.accounts;
+const $=id=>document.getElementById(id),money=n=>'Rs '+(Number(n)||0).toLocaleString('en-PK',{maximumFractionDigits:2});
+const today=()=>{let d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+const shiftDate=(date,days)=>{let d=new Date(date+'T12:00:00');d.setDate(d.getDate()+days);return d.toISOString().slice(0,10)};
+$('date').value=today();$('summaryDate').value=today();$('dailyDate').value=today();$('filterFrom').value=today();$('filterTo').value=today();
+function save(){localStorage.setItem('aliKhataV1',JSON.stringify(data));render()}
+function options(el){$(el).innerHTML=accounts.map(a=>`<option value="${esc(a)}">${esc(a)}</option>`).join('')}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function refreshAccountOptions(){['account','from','to'].forEach(options);openingUI();$('customAccounts').innerHTML=accounts.filter(a=>!defaultAccounts.includes(a)).map(a=>`<div class="row"><strong>${esc(a)}</strong><button class="danger" onclick="removeAccount('${encodeURIComponent(a)}')">حذف</button></div>`).join('')}
+function showTab(t){document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));$(t).classList.remove('hidden');document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));if(t==='history')renderHistory();if(t==='daily')renderDaily()}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function openingUI(){$('openingFields').innerHTML=accounts.map(a=>`<label>${esc(a)}</label><input type="number" step=".01" data-opening="${esc(a)}" placeholder="0" value="${Number(data.opening[a])||0}">`).join('')}
+$('saveOpening').onclick=()=>{document.querySelectorAll('[data-opening]').forEach(i=>data.opening[i.dataset.opening]=Number(i.value)||0);save();alert('Opening Balance محفوظ ہوگیا')};
+$('addAccount').onclick=()=>{let name=$('newAccountName').value.trim();if(!name){alert('اکاؤنٹ کا نام لکھیں');return}if(accounts.some(a=>a.toLowerCase()===name.toLowerCase())){alert('یہ اکاؤنٹ پہلے سے موجود ہے');return}accounts.push(name);data.accounts=accounts;data.opening[name]=0;$('newAccountName').value='';save();refreshAccountOptions();alert('نیا اکاؤنٹ شامل ہوگیا')};
+window.removeAccount=encoded=>{let name=decodeURIComponent(encoded);if(defaultAccounts.includes(name)){alert('بنیادی اکاؤنٹ حذف نہیں ہو سکتا');return}let used=data.entries.some(e=>e.account===name||e.from===name||e.to===name);if(used){alert('اس اکاؤنٹ کی انٹری موجود ہے، اس لیے اسے حذف نہیں کیا جا سکتا۔');return}if(confirm(name+' حذف کریں؟')){accounts=accounts.filter(a=>a!==name);data.accounts=accounts;delete data.opening[name];save();refreshAccountOptions()}};
+$('kind').onchange=()=>{let k=$('kind').value,transfer=k==='transfer',due=['receive_due','give_due','pay_due','take_due'].includes(k);$('singleAccount').classList.toggle('hidden',transfer);$('fromTo').classList.toggle('hidden',!transfer);$('personWrap').classList.toggle('hidden',!due);$('dueImpactWrap').classList.toggle('hidden',!due);$('dueImpact').value='none'};
+function cloneBalances(src={}){let b={};accounts.forEach(a=>b[a]=Number(src[a]??data.opening[a])||0);return b}
+function applyEntry(b,e){let n=Number(e.amount)||0,fee=Number(e.fee)||0;
+ if(e.kind==='deposit'){b[e.account]=(b[e.account]||0)+n}
+ if(e.kind==='withdraw'){b[e.account]=(b[e.account]||0)-n}
+ if(e.kind==='account_deposit'){b.Cash-=n;b[e.account]=(b[e.account]||0)+n}
+ if(e.kind==='account_withdraw'){b[e.account]=(b[e.account]||0)-n;b.Cash+=n}
+ if(e.kind==='commission')b[e.account]=(b[e.account]||0)+n;
+ if(['receive_due','give_due','pay_due','take_due'].includes(e.kind)){let impact=e.dueImpact||'none';if(impact==='out')b[e.account]=(b[e.account]||0)-n;if(impact==='in')b[e.account]=(b[e.account]||0)+n}
+ if(e.kind==='transfer'){b[e.from]=(b[e.from]||0)-n;b[e.to]=(b[e.to]||0)+n}
+ if(fee>0)b[e.feeAccount||'Cash']=(b[e.feeAccount||'Cash']||0)+fee;
+}
+// Daily overrides are applied at the start/end of their date; otherwise balances carry forward automatically.
+function balancesAt(date){let b=cloneBalances();let days=new Set();data.entries.forEach(e=>{if(e.date<=date)days.add(e.date)});Object.keys(data.dailyOpening).forEach(d=>{if(d<=date)days.add(d)});Object.keys(data.dailyClosing).forEach(d=>{if(d<=date)days.add(d)});[...days].sort().forEach(d=>{if(data.dailyOpening[d])b=cloneBalances(data.dailyOpening[d]);data.entries.filter(e=>e.date===d).sort((x,y)=>x.id-y.id).forEach(e=>applyEntry(b,e));if(data.dailyClosing[d])b=cloneBalances(data.dailyClosing[d])});return b}
+function dueTotals(date){let r=0,p=0;data.entries.filter(e=>!date||e.date<=date).forEach(e=>{let n=Number(e.amount)||0;if(e.kind==='give_due')r+=n;if(e.kind==='receive_due')r-=n;if(e.kind==='take_due')p+=n;if(e.kind==='pay_due')p-=n});return [r,p]}
+$('saveEntry').onclick=()=>{let kind=$('kind').value,amount=Number($('amount').value),fee=Number($('fee').value)||0;if(!amount||amount<=0){alert('رقم درست درج کریں');return}let e={id:Date.now(),date:$('date').value||today(),kind,amount,fee,note:$('note').value.trim(),person:$('person').value.trim(),phone:$('phone').value.trim(),dueImpact:['receive_due','give_due','pay_due','take_due'].includes(kind)?$('dueImpact').value:'none'};if(kind==='transfer'){e.from=$('from').value;e.to=$('to').value;if(e.from===e.to){alert('دونوں اکاؤنٹ مختلف منتخب کریں');return}}else e.account=$('account').value;data.entries.push(e);['amount','note','person','phone'].forEach(x=>$(x).value='');$('fee').value='0';save();showTab('home');alert('انٹری محفوظ ہوگئی')};
+function sum(b){return Object.values(b).reduce((x,y)=>x+(Number(y)||0),0)}
+function render(){let d=$('summaryDate').value||today(),prevDate=shiftDate(d,-1),b=balancesAt(d),p=balancesAt(prevDate),gross=sum(b),prevGross=sum(p),[r,pay]=dueTotals(d),[pr,pp]=dueTotals(prevDate),net=gross+r-pay,prevNet=prevGross+pr-pp;let comm=data.entries.filter(e=>e.date===d).reduce((s,e)=>s+(Number(e.fee)||0)+(e.kind==='commission'?Number(e.amount)||0:0),0);
+ $('crossTotal').textContent=money(gross);$('recv').textContent=money(r);$('pay').textContent=money(pay);$('dueReceivable').textContent=money(r);$('duePayable').textContent=money(pay);$('net').textContent=money(net);$('netDiff').textContent=(gross-prevGross>=0?'+':'')+money(gross-prevGross);$('commission').textContent=money(comm);
+ $('balances').innerHTML=accounts.map(a=>{let diff=b[a]-p[a];return `<div class="row"><div><strong>${esc(a)}</strong><br><span>کل سے فرق: <b class="${diff>=0?'positive':'negative'}">${diff>=0?'+':''}${money(diff)}</b></span></div><strong>${money(b[a])}</strong></div>`}).join('');
+ $('comparison').innerHTML=`<div class="row"><strong>Cash + تمام Accounts</strong><span>کل: ${money(prevGross)}<br>آج: ${money(gross)}<br><b class="${gross-prevGross>=0?'positive':'negative'}">فرق: ${gross-prevGross>=0?'+':''}${money(gross-prevGross)}</b></span></div><p class="muted">لینے ہیں: ${money(r)} | دینے ہیں: ${money(pay)} — یہ الگ ریکارڈ ہے، روزانہ فرق میں شامل نہیں۔</p>`;
+ let todays=data.entries.filter(e=>e.date===d);$('todayCount').textContent=todays.length;$('todayTransfer').textContent=money(todays.filter(e=>e.kind==='transfer').reduce((s,e)=>s+e.amount,0));openingUI();$('reminderTime').value=data.reminder||'20:00';if($('emailTo'))$('emailTo').value=data.emailTo||'';}
+$('summaryDate').onchange=render;
+function renderDaily(){let d=$('dailyDate').value||today(),prev=shiftDate(d,-1),autoOpen=balancesAt(prev),open=data.dailyOpening[d]||autoOpen,close=data.dailyClosing[d]||balancesAt(d);$('dailyFields').innerHTML='<h3>Opening Balance</h3>'+accounts.map(a=>`<label>${esc(a)} – Opening</label><input type="number" step=".01" data-day-open="${esc(a)}" value="${Number(open[a])||0}">`).join('')+'<h3 style="margin-top:18px">Closing Balance</h3>'+accounts.map(a=>`<label>${esc(a)} – Closing</label><input type="number" step=".01" data-day-close="${esc(a)}" value="${Number(close[a])||0}">`).join('');$('dailyStatus').textContent=data.dailyOpening[d]||data.dailyClosing[d]?'اس تاریخ کے لیے دستی طور پر محفوظ کردہ بیلنس موجود ہے۔':'Opening پچھلے دن کے Closing سے اور Closing انٹریوں سے خود نکالا گیا ہے۔'}
+$('dailyDate').onchange=renderDaily;
+$('saveDaily').onclick=()=>{let d=$('dailyDate').value;if(!d){alert('تاریخ منتخب کریں');return}let o={},c={};document.querySelectorAll('[data-day-open]').forEach(i=>o[i.dataset.dayOpen]=Number(i.value)||0);document.querySelectorAll('[data-day-close]').forEach(i=>c[i.dataset.dayClose]=Number(i.value)||0);data.dailyOpening[d]=o;data.dailyClosing[d]=c;save();renderDaily();alert('اس دن کا Opening اور Closing محفوظ ہوگیا')};
+function labelKind(k){return ({deposit:'رقم جمع / وصول',withdraw:'رقم نکلی / ادائیگی',account_deposit:'اکاؤنٹ میں جمع (Cash سے)',account_withdraw:'اکاؤنٹ سے نکلوائے (Cash میں)',transfer:'اکاؤنٹ ٹرانسفر',receive_due:'ادھار وصولی',give_due:'ادھار دیا',pay_due:'ادھار ادائیگی',take_due:'ادھار لیا',commission:'کمیشن'})[k]||k}
+function renderHistory(){let f=$('filterFrom').value||'0000-01-01',t=$('filterTo').value||today(),arr=data.entries.filter(e=>e.date>=f&&e.date<=t).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);$('historyList').innerHTML=arr.length?arr.map(e=>`<div class="entry"><div class="entry-top"><strong>${esc(e.date)} | ${labelKind(e.kind)} – ${money(e.amount)}</strong><div class="actions"><button class="secondary" onclick="editEntry(${e.id})">Edit</button><button class="danger" onclick="deleteEntry(${e.id})">حذف</button></div></div><p>${e.kind==='transfer'?esc(e.from)+' → '+esc(e.to):esc(e.account||'')} ${e.person?' | '+esc(e.person):''} ${e.note?' | '+esc(e.note):''} ${e.fee?' | کمیشن '+money(e.fee):''}</p></div>`).join(''):'<p class="muted">اس تاریخ کی کوئی انٹری نہیں۔</p>'}
+window.editEntry=id=>{let e=data.entries.find(x=>x.id===id);if(!e)return;let amount=prompt('رقم درج کریں:',e.amount);if(amount===null)return;if(!Number(amount)||Number(amount)<=0){alert('درست رقم درج کریں');return}let date=prompt('تاریخ (YYYY-MM-DD):',e.date);if(date===null)return;let fee=prompt('کمیشن:',e.fee||0);if(fee===null)return;let person=prompt('کسٹمر / شخص کا نام:',e.person||'');if(person===null)return;let note=prompt('تفصیل:',e.note||'');if(note===null)return;e.amount=Number(amount);e.date=date;e.fee=Number(fee)||0;e.person=person.trim();e.note=note.trim();if(e.kind==='transfer'){let from=prompt('کس اکاؤنٹ سے؟ '+accounts.join(', '),e.from);if(from===null)return;if(!accounts.includes(from)){alert('اکاؤنٹ فہرست میں نہیں');return}let to=prompt('کس اکاؤنٹ میں؟ '+accounts.join(', '),e.to);if(to===null)return;if(!accounts.includes(to)||to===from){alert('درست اور مختلف اکاؤنٹس منتخب کریں');return}e.from=from;e.to=to}else if(e.account){let account=prompt('اکاؤنٹ کا نام: '+accounts.join(', '),e.account);if(account===null)return;if(!accounts.includes(account)){alert('اکاؤنٹ فہرست میں نہیں');return}e.account=account}if(['receive_due','give_due','pay_due','take_due'].includes(e.kind)){let impact=prompt('Cash / Account اثر: none، out یا in',e.dueImpact||'none');if(impact===null)return;if(!['out','in','none'].includes(impact)){alert('صرف none، out یا in لکھیں');return}e.dueImpact=impact}save();renderHistory();alert('انٹری اپڈیٹ ہوگئی')};
+window.deleteEntry=id=>{if(confirm('یہ انٹری حذف کریں؟')){data.entries=data.entries.filter(e=>e.id!==id);save();renderHistory()}};
+$('filterFrom').onchange=renderHistory;$('filterTo').onchange=renderHistory;
+$('backup').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Ali-Mobile-Shop-Backup.json';a.click();URL.revokeObjectURL(a.href)};
+$('restoreBtn').onclick=()=>$('restoreFile').click();$('restoreFile').onchange=async e=>{try{let obj=JSON.parse(await e.target.files[0].text());if(!obj.opening||!obj.entries)throw 0;obj.dailyOpening=obj.dailyOpening||{};obj.dailyClosing=obj.dailyClosing||{};data=obj;accounts=data.accounts||[...defaultAccounts];save();refreshAccountOptions();alert('Backup بحال ہوگیا')}catch{alert('یہ درست Backup فائل نہیں ہے')}};
+$('saveReminder').onclick=async()=>{data.reminder=$('reminderTime').value||'20:00';save();if('Notification'in window){let p=await Notification.requestPermission();$('reminderStatus').textContent=p==='granted'?'یاد دہانی محفوظ ہوگئی۔ ایپ کھلی ہونے پر مقررہ وقت کے بعد اطلاع آئے گی۔':'نوٹیفکیشن کی اجازت نہیں ملی۔'}else $('reminderStatus').textContent='اس براؤزر میں نوٹیفکیشن دستیاب نہیں۔'};
+$('saveEmail').onclick=()=>{data.emailTo=$('emailTo').value.trim();save();$('emailStatus').textContent='ای میل ایڈریس محفوظ ہوگیا۔'};
+function makeDailyReport(){let d=today(),b=balancesAt(d),[r,pay]=dueTotals(),gross=Object.values(b).reduce((x,y)=>x+y,0),lines=['Ali Mobile Shop - Daily Khata Report','Date: '+d,'','Cash and Accounts Total: '+money(gross),'Receivable (people owe us): '+money(r),'Payable (we owe people): '+money(pay),'Net Amount: '+money(gross+r-pay),'','Account Balances:',...accounts.map(a=>a+': '+money(b[a])),'','Today Entries:',...data.entries.filter(e=>e.date===d).map(e=>[labelKind(e.kind),money(e.amount),e.person||'',e.note||''].filter(Boolean).join(' | '))];return lines.join('\n')}
+$('sendDailyEmail').onclick=()=>{let to=$('emailTo').value.trim();if(to&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)){alert('درست ای میل ایڈریس لکھیں');return}data.emailTo=to;save();let subject='Ali Mobile Shop Daily Khata - '+today(),body=makeDailyReport(),url='mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);window.location.href=url;$('emailStatus').textContent='ای میل ایپ کھلنے پر رپورٹ چیک کریں اور Send دبائیں۔'};
+function reminderCheck(){if(!('Notification'in window)||Notification.permission!=='granted')return;let now=new Date(),key='reminded-'+today(),[h,m]=(data.reminder||'20:00').split(':').map(Number);if(now.getHours()===h&&now.getMinutes()>=m&&!localStorage.getItem(key)){new Notification('Ali Mobile Shop',{body:'آج کی انٹریاں اپڈیٹ کریں، Opening/Closing چیک کریں اور Daily Email Report بھیجیں۔'});localStorage.setItem(key,'1')}}
+$('clearAll').onclick=()=>{if(confirm('تمام اکاؤنٹ، انٹریاں اور ریکارڈ مستقل ختم ہو جائیں گے۔ جاری رکھیں؟')){data=blank();accounts=data.accounts;save();refreshAccountOptions();alert('ڈیٹا ختم ہوگیا')}};
+setInterval(reminderCheck,60000);refreshAccountOptions();$('kind').dispatchEvent(new Event('change'));render();
+</script></body></html>
